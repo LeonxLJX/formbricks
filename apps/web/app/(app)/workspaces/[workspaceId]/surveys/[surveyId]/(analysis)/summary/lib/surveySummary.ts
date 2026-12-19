@@ -185,7 +185,9 @@ const createMetaAccumulator = (survey: TSurvey) => {
       // Fallback to _total for malformed surveys with no block mappings.
       const responseTtcTotal =
         responseBlockTtcTotal > 0 ? responseBlockTtcTotal : (response.ttc?._total ?? 0);
-      if (responseTtcTotal > 0) {
+      // Only completed responses contribute to Time to Complete: a partial response's
+      // elapsed time does not represent a finished survey and would skew the average.
+      if (response.finished && responseTtcTotal > 0) {
         ttcResponseCount++;
         ttcSum += responseTtcTotal;
       }
