@@ -210,6 +210,32 @@ describe("getSurveySummaryMeta", () => {
     expect(meta.quotasCompletedPercentage).toBe(0);
   });
 
+  test("excludes partial responses from ttcAverage", () => {
+    const partialWithTiming: TSummaryResponse = {
+      ...mockResponses[0],
+      id: "res-partial",
+      ttc: { q1: 300, _total: 300 },
+      finished: false,
+    };
+    const meta = getSurveySummaryMeta(
+      mockBaseSurvey,
+      [mockResponses[0], partialWithTiming],
+      10,
+      mockQuotas
+    );
+    expect(meta.ttcAverage).toBe(100); // only the completed response's 100ms counts
+  });
+
+  test("ttcAverage is zero when only partial responses have timing", () => {
+    const partialWithTiming: TSummaryResponse = {
+      ...mockResponses[0],
+      id: "res-partial",
+      finished: false,
+    };
+    const meta = getSurveySummaryMeta(mockBaseSurvey, [partialWithTiming], 10, mockQuotas);
+    expect(meta.ttcAverage).toBe(0);
+  });
+
   test("handles zero display count", () => {
     const meta = getSurveySummaryMeta(mockBaseSurvey, mockResponses, 0, mockQuotas);
     expect(meta.startsPercentage).toBe(0);
